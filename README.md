@@ -5,7 +5,7 @@ A small client-side mod for finding bases. Builds on GitHub Actions. Not yet tes
 | Key | Feature |
 |-----|---------|
 | Right Shift | Settings menu: block types, colors, box style, range, freecam speed, base finder |
-| M | Sound Detector: rainbow tracers to machine activity (sounds within about 16 blocks, pistons within about 64) |
+| M | Sound Detector: rainbow tracers to machine activity and lit TNT (sounds within about 16 blocks, pistons within about 64) |
 | R | Chest ESP: boxes through walls on chests, barrels, shulkers, ender chests, hoppers, furnaces, dispensers, spawners |
 | Y | Tracers to those blocks (needs Chest ESP on) |
 | V | Freecam (WASD, Space up, Shift down, Sprint to go fast) |

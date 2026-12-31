@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -14,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 public final class SoundDetector {
     private static final String[] MACHINE_SOUNDS = {"piston", "note_block", "comparator", "lever",
             "button", "pressure_plate", "door", "fence_gate", "dispenser", "furnace", "smoker",
-            "brewing_stand", "beacon", "chest", "barrel", "shulker_box", "anvil.use"};
+            "brewing_stand", "beacon", "chest", "barrel", "shulker_box", "anvil.use", "tnt"};
     private static final long KEEP_MILLIS = 60_000;
     private static final double MERGE_DISTANCE = 8;
 
@@ -32,6 +34,14 @@ public final class SoundDetector {
                 add(new Vec3(x, y, z), path);
                 return;
             }
+        }
+    }
+
+    /** Lit TNT is visible from much farther away than it can be heard. */
+    public static void tick(Minecraft mc) {
+        if (!Config.get().sound || mc.level == null) return;
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof PrimedTnt) add(entity.position(), "TNT");
         }
     }
 

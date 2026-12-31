@@ -57,6 +57,7 @@ public class Lodestar implements ClientModInitializer {
             }
             Freecam.tick(mc);
             StorageScanner.tick(mc);
+            SoundDetector.tick(mc);
         });
 
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> {

@@ -41,8 +41,9 @@ public class SettingsScreen extends Screen {
         option(right, y += 22, 98, () -> "Base list: " + onOff(c.baseList), () -> c.baseList = !c.baseList);
         addRenderableWidget(Button.builder(Component.literal("Clear list"), b -> StorageScanner.clearBases())
                 .bounds(right + 102, y, 98, 20).build());
+        option(right, y += 22, 98, () -> "Sounds: " + onOff(c.sound), () -> c.sound = !c.sound);
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-                .bounds(right, y + 22, 200, 20).build());
+                .bounds(right + 102, y, 98, 20).build());
     }
 
     private void option(int x, int y, int w, Supplier<String> label, Runnable change) {

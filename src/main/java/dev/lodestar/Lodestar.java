@@ -22,6 +22,7 @@ public class Lodestar implements ClientModInitializer {
         KeyMapping finder = key("finder", GLFW.GLFW_KEY_N, category);
         KeyMapping tracers = key("tracers", GLFW.GLFW_KEY_Y, category);
 
+        KeyMapping sound = key("sound", GLFW.GLFW_KEY_M, category);
         KeyMapping menu = key("menu", GLFW.GLFW_KEY_RIGHT_SHIFT, category);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("lodestar", "bases"),
                 (graphics, delta) -> BaseHud.render(graphics));
@@ -46,6 +47,11 @@ public class Lodestar implements ClientModInitializer {
                 Freecam.toggle(mc);
                 say(mc, "Freecam", Freecam.active);
             }
+            while (sound.consumeClick()) {
+                Config.get().sound = !Config.get().sound;
+                Config.get().save();
+                say(mc, "Sound Detector", Config.get().sound);
+            }
             while (menu.consumeClick()) {
                 if (mc.screen == null) mc.setScreen(new SettingsScreen());
             }
@@ -53,7 +59,10 @@ public class Lodestar implements ClientModInitializer {
             StorageScanner.tick(mc);
         });
 
-        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> StorageScanner.render());
+        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> {
+            StorageScanner.render();
+            SoundDetector.render();
+        });
     }
 
     private static KeyMapping key(String name, int code, KeyMapping.Category category) {

@@ -19,6 +19,7 @@ public final class Config {
     public boolean esp;
     public boolean tracers;
     public boolean finder;
+    public boolean sound;
     public boolean filled = true;
     public boolean shulkerAlerts = true;
     public boolean logging = true;

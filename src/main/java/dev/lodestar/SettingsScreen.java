@@ -26,6 +26,9 @@ public class SettingsScreen extends Screen {
                     () -> c.color[n] = Math.floorMod(c.color[n] + 1, Config.COLORS.length));
         }
 
+        option(left, 22 + Config.TYPES.length * 22, 198, () -> "Anchor detector: " + onOff(c.anchors),
+                () -> c.anchors = !c.anchors);
+
         int y = 22;
         option(right, y, 200, () -> "Chest ESP: " + onOff(c.esp), () -> c.esp = !c.esp);
         option(right, y += 22, 200, () -> "Box style: " + (c.filled ? "Filled" : "Outline"), () -> c.filled = !c.filled);

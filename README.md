@@ -8,6 +8,7 @@ A small client-side mod for finding bases. Builds on GitHub Actions. Not yet tes
 | M | Sound Detector: rainbow tracers to machine activity and lit TNT (sounds within about 16 blocks, pistons within about 64) |
 | (menu) | Spawners (on by default): spawners show as solid white blocks through walls, with a chat alert |
 | B | Villager Detector: boxes on villagers and zombie villagers, with a chat alert (tracers follow the Y toggle) |
+| K | Anchor Detector: respawn anchors in yellow, with a chat alert (tracers follow the Y toggle) |
 | R | Chest ESP: boxes through walls on chests, barrels, shulkers, ender chests, hoppers, furnaces, dispensers, spawners |
 | Y | Tracers to those blocks (needs Chest ESP on) |
 | V | Freecam (WASD, Space up, Shift down, Sprint to go fast) |

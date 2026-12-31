@@ -24,6 +24,7 @@ public class Lodestar implements ClientModInitializer {
 
         KeyMapping sound = key("sound", GLFW.GLFW_KEY_M, category);
         KeyMapping villagers = key("villagers", GLFW.GLFW_KEY_B, category);
+        KeyMapping anchors = key("anchors", GLFW.GLFW_KEY_K, category);
         KeyMapping menu = key("menu", GLFW.GLFW_KEY_RIGHT_SHIFT, category);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("lodestar", "bases"),
                 (graphics, delta) -> BaseHud.render(graphics));
@@ -58,6 +59,11 @@ public class Lodestar implements ClientModInitializer {
                 Config.get().save();
                 say(mc, "Villager Detector", Config.get().villagers);
             }
+            while (anchors.consumeClick()) {
+                Config.get().anchors = !Config.get().anchors;
+                Config.get().save();
+                say(mc, "Anchor Detector", Config.get().anchors);
+            }
             while (menu.consumeClick()) {
                 if (mc.screen == null) mc.setScreen(new SettingsScreen());
             }
@@ -65,12 +71,14 @@ public class Lodestar implements ClientModInitializer {
             StorageScanner.tick(mc);
             SoundDetector.tick(mc);
             VillagerDetector.tick(mc);
+            AnchorDetector.tick(mc);
         });
 
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> {
             StorageScanner.render();
             SoundDetector.render();
             VillagerDetector.render();
+            AnchorDetector.render();
         });
     }
 

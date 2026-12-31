@@ -47,7 +47,7 @@ public final class Freecam {
         double forward = axis(mc.options.keyUp.isDown(), mc.options.keyDown.isDown());
         double left = axis(mc.options.keyLeft.isDown(), mc.options.keyRight.isDown());
         double up = axis(mc.options.keyJump.isDown(), mc.options.keyShift.isDown());
-        double speed = mc.options.keySprint.isDown() ? 2.5 : 0.8; // blocks per tick
+        double speed = Config.get().flySpeed * 0.4 * (mc.options.keySprint.isDown() ? 3 : 1); // blocks per tick
 
         double rad = Math.toRadians(yaw);
         double x = -Math.sin(rad) * forward + Math.cos(rad) * left;

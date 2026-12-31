@@ -3,5 +3,6 @@
   "key.lodestar.esp": "Toggle Chest ESP",
   "key.lodestar.freecam": "Toggle Freecam",
   "key.lodestar.finder": "Toggle Base Finder",
-  "key.lodestar.tracers": "Toggle Tracers"
+  "key.lodestar.tracers": "Toggle Tracers",
+  "key.lodestar.menu": "Open Settings"
 }

@@ -24,28 +24,35 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class StorageScanner {
-    public static boolean esp;
-    public static boolean tracers;
-    public static boolean finder;
-
-    /** Storage blocks in one chunk before it is reported as a possible base. */
-    private static final int BASE_THRESHOLD = 6;
+    public record Base(int x, int y, int z, String dimension) {}
 
     private record Hit(BlockPos pos, int color) {}
 
     private static final List<Hit> hits = new ArrayList<>();
+    private static final List<Base> bases = new ArrayList<>();
     private static final Set<Long> reported = new HashSet<>();
     private static Level world;
     private static int timer;
+
+    public static List<Base> bases() {
+        return bases;
+    }
+
+    public static void clearBases() {
+        bases.clear();
+        reported.clear();
+    }
 
     public static void tick(Minecraft mc) {
         if (mc.level != world) {
             world = mc.level;
             hits.clear();
             reported.clear();
+            if (mc.level == null) bases.clear();
         }
         if (mc.level == null || mc.player == null) return;
-        if (!esp && !finder) {
+        Config config = Config.get();
+        if (!config.esp && !config.finder) {
             hits.clear();
             return;
         }
@@ -54,45 +61,57 @@ public final class StorageScanner {
         hits.clear();
 
         ChunkPos center = mc.player.chunkPosition();
-        int radius = mc.options.getEffectiveRenderDistance();
+        int radius = Math.min(config.range, mc.options.getEffectiveRenderDistance());
         for (int cx = center.x - radius; cx <= center.x + radius; cx++) {
             for (int cz = center.z - radius; cz <= center.z + radius; cz++) {
                 LevelChunk chunk = mc.level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, false);
                 if (chunk == null) continue;
                 int count = 0;
+                int lowestY = Integer.MAX_VALUE;
                 boolean shulker = false;
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
-                    int color = color(be);
-                    if (color == 0) continue;
-                    hits.add(new Hit(be.getBlockPos(), color));
-                    if (!(be instanceof SpawnerBlockEntity)) count++;
+                    int type = type(be);
+                    if (type < 0) continue;
+                    if (config.show[type]) {
+                        int color = Config.COLORS[Math.floorMod(config.color[type], Config.COLORS.length)];
+                        hits.add(new Hit(be.getBlockPos(), color));
+                    }
+                    if (!(be instanceof SpawnerBlockEntity)) {
+                        count++;
+                        lowestY = Math.min(lowestY, be.getBlockPos().getY());
+                    }
                     if (be instanceof ShulkerBoxBlockEntity) shulker = true;
                 }
-                if (finder && (shulker || count >= BASE_THRESHOLD)
-                        && reported.add(ChunkPos.asLong(cx, cz))) {
-                    report(mc, cx * 16 + 8, cz * 16 + 8, count, shulker);
+                boolean isBase = (shulker && config.shulkerAlerts) || count >= config.threshold;
+                if (config.finder && isBase && reported.add(ChunkPos.asLong(cx, cz))) {
+                    report(mc, cx * 16 + 8, lowestY, cz * 16 + 8, count, shulker);
                 }
             }
         }
     }
 
-    private static int color(BlockEntity be) {
-        if (be instanceof TrappedChestBlockEntity) return 0xFFFF4040;
-        if (be instanceof ChestBlockEntity) return 0xFFFFAA00;
-        if (be instanceof EnderChestBlockEntity) return 0xFFAA00FF;
-        if (be instanceof ShulkerBoxBlockEntity) return 0xFFFF55FF;
-        if (be instanceof BarrelBlockEntity) return 0xFFB5793A;
-        if (be instanceof SpawnerBlockEntity) return 0xFF00FF66;
-        if (be instanceof HopperBlockEntity) return 0xFF9A9A9A;
-        if (be instanceof AbstractFurnaceBlockEntity) return 0xFF5599FF;
-        if (be instanceof DispenserBlockEntity) return 0xFFCCCCCC;
-        return 0;
+    /** Index into Config.TYPES, or -1 for other block entities. */
+    private static int type(BlockEntity be) {
+        if (be instanceof TrappedChestBlockEntity) return 1;
+        if (be instanceof ChestBlockEntity) return 0;
+        if (be instanceof EnderChestBlockEntity) return 2;
+        if (be instanceof ShulkerBoxBlockEntity) return 3;
+        if (be instanceof BarrelBlockEntity) return 4;
+        if (be instanceof SpawnerBlockEntity) return 5;
+        if (be instanceof HopperBlockEntity) return 6;
+        if (be instanceof AbstractFurnaceBlockEntity) return 7;
+        if (be instanceof DispenserBlockEntity) return 8;
+        return -1;
     }
 
-    private static void report(Minecraft mc, int x, int z, int count, boolean shulker) {
-        String line = "Possible base near X " + x + ", Z " + z + " (" + count + " storage blocks"
+    private static void report(Minecraft mc, int x, int y, int z, int count, boolean shulker) {
+        String dimension = mc.level.dimension().identifier().toString();
+        bases.removeIf(b -> b.x() == x && b.z() == z && b.dimension().equals(dimension));
+        bases.add(new Base(x, y, z, dimension));
+        String line = "Possible base near X " + x + ", Y " + y + ", Z " + z + " (" + count + " storage blocks"
                 + (shulker ? ", shulker found" : "") + ") in " + mc.level.dimension().identifier();
         mc.player.displayClientMessage(Component.literal("[Lodestar] " + line), false);
+        if (!Config.get().logging) return;
         Path file = FabricLoader.getInstance().getConfigDir().resolve("lodestar-bases.txt");
         try {
             Files.writeString(file, line + System.lineSeparator(), StandardCharsets.UTF_8,
@@ -104,14 +123,18 @@ public final class StorageScanner {
 
     public static void render() {
         Minecraft mc = Minecraft.getInstance();
-        if (!esp || mc.player == null) return;
+        Config config = Config.get();
+        if (!config.esp || mc.player == null) return;
         Vec3 from = null;
-        if (tracers) {
+        if (config.tracers) {
             var camera = mc.gameRenderer.getMainCamera();
             from = camera.position().add(new Vec3(camera.forwardVector()));
         }
         for (Hit hit : hits) {
-            Gizmos.cuboid(new AABB(hit.pos()).deflate(0.06), GizmoStyle.stroke(hit.color(), 2.0f))
+            GizmoStyle style = config.filled
+                    ? GizmoStyle.strokeAndFill(hit.color(), 2.0f, (hit.color() & 0x00FFFFFF) | 0x50000000)
+                    : GizmoStyle.stroke(hit.color(), 2.0f);
+            Gizmos.cuboid(new AABB(hit.pos()).deflate(0.06), style)
                     .setAlwaysOnTop();
             if (from != null) {
                 Gizmos.line(from, Vec3.atCenterOf(hit.pos()), hit.color()).setAlwaysOnTop();

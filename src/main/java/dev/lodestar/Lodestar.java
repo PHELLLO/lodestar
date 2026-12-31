@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -21,22 +22,32 @@ public class Lodestar implements ClientModInitializer {
         KeyMapping finder = key("finder", GLFW.GLFW_KEY_N, category);
         KeyMapping tracers = key("tracers", GLFW.GLFW_KEY_Y, category);
 
+        KeyMapping menu = key("menu", GLFW.GLFW_KEY_RIGHT_SHIFT, category);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("lodestar", "bases"),
+                (graphics, delta) -> BaseHud.render(graphics));
+
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (esp.consumeClick()) {
-                StorageScanner.esp = !StorageScanner.esp;
-                say(mc, "Chest ESP", StorageScanner.esp);
+                Config.get().esp = !Config.get().esp;
+                Config.get().save();
+                say(mc, "Chest ESP", Config.get().esp);
             }
             while (tracers.consumeClick()) {
-                StorageScanner.tracers = !StorageScanner.tracers;
-                say(mc, "Tracers", StorageScanner.tracers);
+                Config.get().tracers = !Config.get().tracers;
+                Config.get().save();
+                say(mc, "Tracers", Config.get().tracers);
             }
             while (finder.consumeClick()) {
-                StorageScanner.finder = !StorageScanner.finder;
-                say(mc, "Base Finder", StorageScanner.finder);
+                Config.get().finder = !Config.get().finder;
+                Config.get().save();
+                say(mc, "Base Finder", Config.get().finder);
             }
             while (freecam.consumeClick()) {
                 Freecam.toggle(mc);
                 say(mc, "Freecam", Freecam.active);
+            }
+            while (menu.consumeClick()) {
+                if (mc.screen == null) mc.setScreen(new SettingsScreen());
             }
             Freecam.tick(mc);
             StorageScanner.tick(mc);

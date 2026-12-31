@@ -1,13 +1,14 @@
 # Lodestar (Minecraft 1.21.11, Fabric)
 
-A small client-side mod for finding bases. Not yet compiled or tested in game.
+A small client-side mod for finding bases. Builds on GitHub Actions. Not yet tested in game.
 
 | Key | Feature |
 |-----|---------|
+| Right Shift | Settings menu: block types, colors, box style, range, freecam speed, base finder |
 | R | Chest ESP: boxes through walls on chests, barrels, shulkers, ender chests, hoppers, furnaces, dispensers, spawners |
 | Y | Tracers to those blocks (needs Chest ESP on) |
 | V | Freecam (WASD, Space up, Shift down, Sprint to go fast) |
-| N | Base Finder: chat alert and a line in config/lodestar-bases.txt for chunks with 6+ storage blocks or a shulker box |
+| N | Base Finder: chat alert and a line in config/lodestar-bases.txt for chunks with enough storage blocks (default 6) or a shulker box. The nearest five are listed on screen |
 
 Keys can be changed under Options > Controls.
 

@@ -4,7 +4,7 @@ A small client-side mod for finding bases. Builds on GitHub Actions. Not yet tes
 
 | Key | Feature |
 |-----|---------|
-| Right Shift | Settings menu: block types, colors, box style, range, freecam speed, base finder |
+| Right Shift | Menu with General, Storage, Detectors, Finder and Help tabs |
 | M | Sound Detector: rainbow tracers to machine activity and lit TNT (sounds within about 16 blocks, pistons within about 64) |
 | (menu) | Spawners (on by default): spawners show as solid white blocks through walls, with a chat alert |
 | B | Villager Detector: boxes on villagers and zombie villagers, with a chat alert (tracers follow the Y toggle) |

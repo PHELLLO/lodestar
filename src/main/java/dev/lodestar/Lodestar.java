@@ -1,6 +1,8 @@
 package dev.lodestar;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -13,6 +15,8 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class Lodestar implements ClientModInitializer {
+    static final List<KeyMapping> KEYS = new ArrayList<>();
+
     @Override
     public void onInitializeClient() {
         KeyMapping.Category category = KeyMapping.Category.register(
@@ -94,8 +98,10 @@ public class Lodestar implements ClientModInitializer {
     }
 
     private static KeyMapping key(String name, int code, KeyMapping.Category category) {
-        return KeyBindingHelper.registerKeyBinding(
+        KeyMapping mapping = KeyBindingHelper.registerKeyBinding(
                 new KeyMapping("key.lodestar." + name, InputConstants.Type.KEYSYM, code, category));
+        KEYS.add(mapping);
+        return mapping;
     }
 
     private static void say(Minecraft mc, String name, boolean on) {

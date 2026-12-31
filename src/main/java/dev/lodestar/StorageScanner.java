@@ -30,6 +30,8 @@ public final class StorageScanner {
 
     private static final List<Hit> hits = new ArrayList<>();
     private static final List<Base> bases = new ArrayList<>();
+    private static final List<BlockPos> spawners = new ArrayList<>();
+    private static final Set<Long> seenSpawners = new HashSet<>();
     private static final Set<Long> reported = new HashSet<>();
     private static Level world;
     private static int timer;
@@ -47,18 +49,22 @@ public final class StorageScanner {
         if (mc.level != world) {
             world = mc.level;
             hits.clear();
+            spawners.clear();
+            seenSpawners.clear();
             reported.clear();
             if (mc.level == null) bases.clear();
         }
         if (mc.level == null || mc.player == null) return;
         Config config = Config.get();
-        if (!config.esp && !config.finder) {
+        if (!config.esp && !config.finder && !config.spawner) {
             hits.clear();
+            spawners.clear();
             return;
         }
         if (++timer < 10) return; // rescan twice a second
         timer = 0;
         hits.clear();
+        spawners.clear();
 
         ChunkPos center = mc.player.chunkPosition();
         int radius = Math.min(config.range, mc.options.getEffectiveRenderDistance());
@@ -72,7 +78,14 @@ public final class StorageScanner {
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
                     int type = type(be);
                     if (type < 0) continue;
-                    if (config.show[type]) {
+                    if (config.spawner && be instanceof SpawnerBlockEntity) {
+                        BlockPos pos = be.getBlockPos();
+                        spawners.add(pos);
+                        if (seenSpawners.add(pos.asLong())) {
+                            mc.player.displayClientMessage(Component.literal("[Lodestar] Spawner at "
+                                    + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()), false);
+                        }
+                    } else if (config.show[type]) {
                         int color = Config.COLORS[Math.floorMod(config.color[type], Config.COLORS.length)];
                         hits.add(new Hit(be.getBlockPos(), color));
                     }
@@ -124,7 +137,15 @@ public final class StorageScanner {
     public static void render() {
         Minecraft mc = Minecraft.getInstance();
         Config config = Config.get();
-        if (!config.esp || mc.player == null) return;
+        if (mc.player == null) return;
+        if (config.spawner) {
+            for (BlockPos pos : spawners) {
+                // solid white, slightly larger than the block so it covers it
+                Gizmos.cuboid(new AABB(pos).inflate(0.002),
+                        GizmoStyle.strokeAndFill(0xFFFFFFFF, 2.0f, 0xFFFFFFFF)).setAlwaysOnTop();
+            }
+        }
+        if (!config.esp) return;
         Vec3 from = null;
         if (config.tracers) {
             var camera = mc.gameRenderer.getMainCamera();

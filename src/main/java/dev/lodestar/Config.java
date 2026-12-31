@@ -20,6 +20,7 @@ public final class Config {
     public boolean tracers;
     public boolean finder;
     public boolean sound;
+    public boolean villagers;
     public boolean spawner = true;
     public boolean filled = true;
     public boolean shulkerAlerts = true;

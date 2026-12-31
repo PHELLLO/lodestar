@@ -42,7 +42,8 @@ public class SettingsScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Clear list"), b -> StorageScanner.clearBases())
                 .bounds(right + 102, y, 98, 20).build());
         option(right, y += 22, 98, () -> "Sounds: " + onOff(c.sound), () -> c.sound = !c.sound);
-        option(right, y + 22, 200, () -> "White spawners: " + onOff(c.spawner), () -> c.spawner = !c.spawner);
+        option(right, y + 22, 98, () -> "Spawners: " + onOff(c.spawner), () -> c.spawner = !c.spawner);
+        option(right + 102, y + 22, 98, () -> "Villagers: " + onOff(c.villagers), () -> c.villagers = !c.villagers);
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
                 .bounds(right + 102, y, 98, 20).build());
     }

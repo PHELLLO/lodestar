@@ -7,5 +7,6 @@
   "key.lodestar.sound": "Toggle Sound Detector",
   "key.lodestar.villagers": "Toggle Villager Detector",
   "key.lodestar.anchors": "Toggle Anchor Detector",
+  "key.lodestar.map": "Toggle Search Map",
   "key.lodestar.menu": "Open Settings"
 }

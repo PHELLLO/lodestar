@@ -1,15 +1,9 @@
 package dev.lodestar;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gizmos.GizmoStyle;
@@ -24,26 +18,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class StorageScanner {
-    public record Base(int x, int y, int z, String dimension) {}
-
     private record Hit(BlockPos pos, int color) {}
 
     private static final List<Hit> hits = new ArrayList<>();
-    private static final List<Base> bases = new ArrayList<>();
     private static final List<BlockPos> spawners = new ArrayList<>();
     private static final Set<Long> seenSpawners = new HashSet<>();
-    private static final Set<Long> reported = new HashSet<>();
     private static Level world;
     private static int timer;
-
-    public static List<Base> bases() {
-        return bases;
-    }
-
-    public static void clearBases() {
-        bases.clear();
-        reported.clear();
-    }
 
     public static void tick(Minecraft mc) {
         if (mc.level != world) {
@@ -51,12 +32,10 @@ public final class StorageScanner {
             hits.clear();
             spawners.clear();
             seenSpawners.clear();
-            reported.clear();
-            if (mc.level == null) bases.clear();
         }
         if (mc.level == null || mc.player == null) return;
         Config config = Config.get();
-        if (!config.esp && !config.finder && !config.spawner) {
+        if (!config.esp && !config.spawner) {
             hits.clear();
             spawners.clear();
             return;
@@ -72,9 +51,6 @@ public final class StorageScanner {
             for (int cz = center.z - radius; cz <= center.z + radius; cz++) {
                 LevelChunk chunk = mc.level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, false);
                 if (chunk == null) continue;
-                int count = 0;
-                int lowestY = Integer.MAX_VALUE;
-                boolean shulker = false;
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
                     int type = type(be);
                     if (type < 0) continue;
@@ -89,15 +65,6 @@ public final class StorageScanner {
                         int color = Config.COLORS[Math.floorMod(config.color[type], Config.COLORS.length)];
                         hits.add(new Hit(be.getBlockPos(), color));
                     }
-                    if (!(be instanceof SpawnerBlockEntity)) {
-                        count++;
-                        lowestY = Math.min(lowestY, be.getBlockPos().getY());
-                    }
-                    if (be instanceof ShulkerBoxBlockEntity) shulker = true;
-                }
-                boolean isBase = (shulker && config.shulkerAlerts) || count >= config.threshold;
-                if (config.finder && isBase && reported.add(ChunkPos.asLong(cx, cz))) {
-                    report(mc, cx * 16 + 8, lowestY, cz * 16 + 8, count, shulker);
                 }
             }
         }
@@ -115,23 +82,6 @@ public final class StorageScanner {
         if (be instanceof AbstractFurnaceBlockEntity) return 7;
         if (be instanceof DispenserBlockEntity) return 8;
         return -1;
-    }
-
-    private static void report(Minecraft mc, int x, int y, int z, int count, boolean shulker) {
-        String dimension = mc.level.dimension().identifier().toString();
-        bases.removeIf(b -> b.x() == x && b.z() == z && b.dimension().equals(dimension));
-        bases.add(new Base(x, y, z, dimension));
-        String line = "Possible base near X " + x + ", Y " + y + ", Z " + z + " (" + count + " storage blocks"
-                + (shulker ? ", shulker found" : "") + ") in " + mc.level.dimension().identifier();
-        mc.player.displayClientMessage(Component.literal("[Lodestar] " + line), false);
-        if (!Config.get().logging) return;
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("lodestar-bases.txt");
-        try {
-            Files.writeString(file, line + System.lineSeparator(), StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-        } catch (IOException e) {
-            mc.player.displayClientMessage(Component.literal("[Lodestar] Could not save to log"), false);
-        }
     }
 
     public static void render() {

@@ -37,6 +37,15 @@ public final class SoundDetector {
         }
     }
 
+    /** Recent activity spots inside one chunk. */
+    public static int countIn(int chunkX, int chunkZ) {
+        int count = 0;
+        for (Spot spot : spots) {
+            if (((int) Math.floor(spot.pos.x) >> 4) == chunkX && ((int) Math.floor(spot.pos.z) >> 4) == chunkZ) count++;
+        }
+        return count;
+    }
+
     /** Lit TNT is visible from much farther away than it can be heard. */
     public static void tick(Minecraft mc) {
         if (!Config.get().sound || mc.level == null) return;

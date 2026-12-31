@@ -12,7 +12,9 @@ A small client-side mod for finding bases. Builds on GitHub Actions. Not yet tes
 | R | Chest ESP: boxes through walls on chests, barrels, shulkers, ender chests, hoppers, furnaces, dispensers, spawners |
 | Y | Tracers to those blocks (needs Chest ESP on) |
 | V | Freecam (WASD, Space up, Shift down, Sprint to go fast) |
-| N | Base Finder: chat alert and a line in config/lodestar-bases.txt for chunks with enough storage blocks (default 6) or a shulker box. The nearest five are listed on screen |
+| N | Base Finder: scores each chunk (storage, player blocks, anchors, villagers, activity) and lists the best five |
+| J | Search Map: chunks already searched (green), bases (red), you (white) |
+| (menu) | Player blocks: orange boxes on beacons, enchanting and crafting tables, anvils and brewing stands |
 
 Keys can be changed under Options > Controls.
 

@@ -25,9 +25,13 @@ public class Lodestar implements ClientModInitializer {
         KeyMapping sound = key("sound", GLFW.GLFW_KEY_M, category);
         KeyMapping villagers = key("villagers", GLFW.GLFW_KEY_B, category);
         KeyMapping anchors = key("anchors", GLFW.GLFW_KEY_K, category);
+        KeyMapping map = key("map", GLFW.GLFW_KEY_J, category);
         KeyMapping menu = key("menu", GLFW.GLFW_KEY_RIGHT_SHIFT, category);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("lodestar", "bases"),
-                (graphics, delta) -> BaseHud.render(graphics));
+                (graphics, delta) -> {
+                    BaseHud.render(graphics);
+                    SearchMap.render(graphics);
+                });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (esp.consumeClick()) {
@@ -64,11 +68,17 @@ public class Lodestar implements ClientModInitializer {
                 Config.get().save();
                 say(mc, "Anchor Detector", Config.get().anchors);
             }
+            while (map.consumeClick()) {
+                Config.get().map = !Config.get().map;
+                Config.get().save();
+                say(mc, "Search Map", Config.get().map);
+            }
             while (menu.consumeClick()) {
                 if (mc.screen == null) mc.setScreen(new SettingsScreen());
             }
             Freecam.tick(mc);
             StorageScanner.tick(mc);
+            BaseScorer.tick(mc);
             SoundDetector.tick(mc);
             VillagerDetector.tick(mc);
             AnchorDetector.tick(mc);
@@ -79,6 +89,7 @@ public class Lodestar implements ClientModInitializer {
             SoundDetector.render();
             VillagerDetector.render();
             AnchorDetector.render();
+            BaseScorer.render();
         });
     }
 

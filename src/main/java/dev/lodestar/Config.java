@@ -20,6 +20,8 @@ public final class Config {
     public boolean tracers;
     public boolean finder;
     public boolean sound;
+    public boolean playerBlocks;
+    public boolean map;
     public boolean anchors;
     public boolean villagers;
     public boolean spawner = true;
@@ -31,7 +33,7 @@ public final class Config {
     public int[] color = {0, 1, 2, 3, 4, 5, 6, 7, 8};
     public int range = 32;      // chunks, capped by render distance
     public int flySpeed = 2;    // 1 to 5
-    public int threshold = 6;   // storage blocks per chunk
+    public int minScore = 30;   // base score needed for an alert
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Config instance;

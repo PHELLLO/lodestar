@@ -1,1 +1,28 @@
-# lodestar
+# Lodestar (Minecraft 1.21.11, Fabric)
+
+A small client-side mod for finding bases. Not yet compiled or tested in game.
+
+| Key | Feature |
+|-----|---------|
+| R | Chest ESP: boxes through walls on chests, barrels, shulkers, ender chests, hoppers, furnaces, dispensers, spawners |
+| Y | Tracers to those blocks (needs Chest ESP on) |
+| V | Freecam (WASD, Space up, Shift down, Sprint to go fast) |
+| N | Base Finder: chat alert and a line in config/lodestar-bases.txt for chunks with 6+ storage blocks or a shulker box |
+
+Keys can be changed under Options > Controls.
+
+## Build without installing anything
+1. Make a new GitHub repository and upload the contents of this folder, including `.github`.
+2. Open the Actions tab and wait for the "build" run.
+3. Download `lodestar-jar`, unzip it, and use the jar without "sources" in its name.
+
+## Build on your PC
+Install JDK 21 and Gradle 9.2.1, then run `gradle build`. The jar is in `build/libs`.
+
+## Install
+Install Fabric Loader for 1.21.11, then put the Lodestar jar and Fabric API in your `mods` folder.
+
+## Notes
+- ESP only sees chunks the server has sent you, within your render distance.
+- Freecam cannot load new chunks.
+- Many servers ban these features. Check the rules before using it online.
